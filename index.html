@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marijana Miceva | Interactive Dark CV on Light Web</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* ТОЧНИОТ БАЛАНС НА БОИ */
+        :root {
+            --body-bg: #e2e8f0; /* СВЕТЛА ПОЗАДИНА НА СТРАНИЦАТА (Нежна пастелно сива) */
+            --card-bg: #0f172a; /* ТЕМНО ЦВ (Длабока ноќно сина боја од првата верзија) */
+            --neon-cyan: #00f2fe; /* Светечка цијан сина */
+            --neon-purple: #9b51e0; /* Светечка виолетова */
+            --text-main: #f1f5f9; /* Светла боја на текстот внатре во темноото CV */
+            --text-muted: #94a3b8; /* Сива нијанса за споредни детали */
+            --border-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Мазни движења за сè */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--body-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* АНИМИРАНО КОПЧЕ ЗА PDF */
+        .action-bar {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-purple) 100%);
+            color: #0f172a;
+            border: none;
+            padding: 14px 28px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .btn-download:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(155, 81, 224, 0.8);
+        }
+
+        /* ГЛАВЕН ТЕМЕН КОНТЕЈНЕР НА CV-ТО (Се истакнува на светлата страна) */
+        .cv-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 850px;
+            padding: 50px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.3);
+            position: relative;
+        }
+
+        /* ХЕДЕР СЕКЦИЈА */
+        header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header-left h1 {
+            font-size: 38px;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header-left .title-tag {
+            font-size: 16px;
+            color: var(--neon-cyan);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .header-right p {
+            margin-bottom: 6px;
+        }
+
+        .header-right a {
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .header-right a:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        /* СЕКЦИИ И НАГЛАСУВАЊА */
+        section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        h2::before {
+            content: "";
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--neon-purple);
+            margin-right: 12px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        /* ИНТЕРФЕЈС ПОЛИЊА КОИ СВЕТАТ И СЕ ПОМЕСТУВААТ НА КЛИК/ХОВЕР */
+        .interactive-box {
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.01);
+            cursor: pointer;
+        }
+
+        .interactive-box:hover {
+            transform: translateY(-4px) scale(1.01);
+            border-color: var(--neon-cyan);
+            background-color: rgba(0, 242, 254, 0.02);
+            box-shadow: 0 5px 20px rgba(0, 242, 254, 0.15);
+        }
+
+        .interactive-box:active, .interactive-box:focus {
+            outline: none;
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 25px rgba(155, 81, 224, 0.4);
+            background-color: rgba(155, 81, 224, 0.04);
+        }
+
+        /* ТАГОВИ ЗА ВЕШТИНИ КОИ СВЕТАТ */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .skill-tag {
+            background-color: #1e293b;
+            color: var(--text-main);
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 30px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .skill-tag:hover {
+            transform: scale(1.1);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(155, 81, 224, 0.5);
+        }
+
+        .skill-tag.highlight {
+            background: rgba(0, 242, 254, 0.05);
+            border-color: rgba(0, 242, 254, 0.3);
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        .skill-tag.highlight:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+        }
+
+        /* ТАЈМЛАЈН И ПРОЕКТИ */
+        .timeline-item {
+            margin-bottom: 25px;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .timeline-company {
+            color: var(--neon-cyan);
+            font-weight: 500;
+        }
+
+        .timeline-date {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .timeline-body {
+            font-size: 14.5px;
+            color: var(--text-muted);
+            padding-left: 20px;
+        }
+
+        .timeline-body li {
+            margin-bottom: 6px;
+        }
+
+        .timeline-body li::marker {
+            color: var(--neon-purple);
+        }
+
+        .project-card {
+            margin-bottom: 20px;
+        }
+
+        .project-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ПАМЕТЕН CSS ЗА ПЕЧАТЕН PDF (Се чисти во чисто бело кога се презема) */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #1e293b !important;
+                padding: 0;
+            }
+            .action-bar {
+                display: none;
+            }
+            .cv-container {
+                background: #ffffff !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                border: none !important;
+                max-width: 100%;
+            }
+            .header-left h1 {
+                background: none !important;
+                -webkit-text-fill-color: #1e293b !important;
+                color: #1e293b !important;
+            }
+            .header-left .title-tag, .timeline-company {
+                color: #2563eb !important;
+                text-shadow: none !important;
+            }
+            h2::before {
+                background-color: #2563eb !important;
+                box-shadow: none !important;
+            }
+            .interactive-box {
+                background: transparent !important;
+                border: none !important;
+                padding: 10px 0 !important;
+                transform: none !important;
+                box-shadow: none !important;
+            }
+            .skill-tag {
+                background: #f1f5f9 !important;
+                color: #1e293b !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                transform: none !important;
+            }
+            .timeline-body, p {
+                color: #334155 !important;
+            }
+            @page {
+                size: A4;
+                margin: 1.5cm;
+            }
+        }
+
+        /* РЕСПОНЗИВНОСТ ЗA МОБИЛЕН */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .header-right {
+                text-align: left;
+            }
+            .timeline-header {
+                flex-direction: column;
+                gap: 4px;
+            }
+            .cv-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="action-bar">
+    <button class="btn-download" onclick="downloadCV()">Download PDF</button>
+</div>
+
+<div class="cv-container" id="cv-content">
+
+    <header>
+        <div class="header-left">
+            <h1>Marijana Miceva</h1>
+            <div class="title-tag">Junior Front-End Developer</div>
+        </div>
+        <div class="header-right">
+            <p>📍 Skopje, North Macedonia</p>
+            <p>✉️ <a href="mailto:marijanamiceva19@email.com">marijanamiceva19@email.com</a></p>
+        </div>
+    </header>
+
+    <section>
+        <h2>Objective</h2>
+        <div class="interactive-box" tabindex="0">
+            <p>
+                Passionate and detail-oriented Junior Front-End Developer and current 2nd-year Computer Science student. Possessing a strong foundation in informatics since high school, with a dedicated focus on building clean, responsive, and visually appealing web pages. Having hands-on experience from an IT sector internship, I am highly motivated to specialize exclusively in HTML and CSS.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Technical Skills</h2>
+        <div class="skills-grid">
+            <div class="skill-tag highlight">HTML5</div>
+            <div class="skill-tag highlight">CSS</div>
+            <div class="skill-tag highlight">Responsive Web Design</div>
+            <div class="skill-tag highlight">Flexbox & CSS Grid</div>
+            <div class="skill-tag">Semantic HTML</div>
+            <div class="skill-tag">Bootstrap / Tailwind CSS</div>
+            <div class="skill-tag">Git & GitHub</div>
+            <div class="skill-tag">VS Code</div>
+            <div class="skill-tag">Browser Developer Tools</div>
+            <div class="skill-tag">UI/UX Principles</div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Work Experience</h2>
+        <div class="interactive-box" tabindex="0">
+            <div class="timeline-item">
+                <div class="timeline-header">
+                    <div>
+                        <span class="timeline-title">IT & Front-End Developer Intern</span> |
+                    </div>
+                    <span class="timeline-date">[August, 2024] – [October, 2024]</span>
+                </div>
+                <ul class="timeline-body">
+                    <li>Collaborated closely with the tech team to update and maintain the company’s web platforms.</li>
+                    <li>Wrote clean, structured HTML and CSS to improve the visual layout and user experience (UX) of existing landing pages.</li>
+                    <li>Assisted in transforming static design layouts into responsive, mobile-friendly web components.</li>
+                    <li>Tested websites across multiple browsers and devices to identify and fix layout and styling bugs.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Projects</h2>
+        <div class="interactive-box project-card" tabindex="0">
+            <div class="project-title"><span>🌐</span> Personal Portfolio Website</div>
+            <p style="color: var(--text-muted); font-size: 14.5px;">
+                Designed and developed a fully responsive personal portfolio website from scratch using <strong>HTML</strong> and <strong>CSS</strong>. Implemented modern layouts using CSS Flexbox/Grid, optimized graphics, and deployed the live page via GitHub Pages.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Education</h2>
+        <div class="interactive-box" style="display: flex; flex-direction: column; gap: 20px;" tabindex="0">
+            <div class="timeline-item">
+                <div class="timeline-header">
+                    <div>
+                        <span class="timeline-title">Application of Information Technologies</span>
+                        <div style="font-size: 14px; color: var(--text-muted);">Faculty of Computer Science and Engineering (FINKI) – Skopje</div>
+                    </div>
+                    <span class="timeline-date">2024 – Present (2nd Year)</span>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-header">
+                    <div>
+                        <span class="timeline-title">High School Diploma in Computer Science / Informatics</span>
+                    </div>
+                    <span class="timeline-date">2020 – 2024</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Languages</h2>
+        <div class="interactive-box" tabindex="0">
+            <p><strong>Macedonian:</strong> Native | <strong>English:</strong>Working proficiency</p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    function downloadCV() {
+        const element = document.getElementById('cv-content');
+        const options = {
+            margin:       0.3,
+            filename:     'Marijana_Miceva_PIT_CV.pdf',
+            image:        { type: 'jpeg', quality: 1 },
+            html2canvas:  { scale: 3, useCORS: true, letterRendering: true },
+            jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(options).from(element).save();
+    }
+</script>
+</body>
+</html>
